@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minhas passagens — Bora Ali</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+        bora<em>ali</em>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Início</a>
+        <a href="pacotes.html">Pacotes</a>
+        <a href="minhas-passagens.html" class="active">Minhas passagens</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <div style="max-width: 860px; margin: 0 auto; padding: 46px 20px 70px;">
+    <h1 style="color: var(--navy); font-size: 30px; letter-spacing: -0.5px;">Minhas passagens</h1>
+    <p style="color: var(--muted); margin: 6px 0 24px;">Digite o e-mail usado na compra para ver, baixar e acompanhar suas passagens.</p>
+
+    <div id="alerta"></div>
+
+    <form class="filters" style="grid-template-columns: 1fr 1fr; margin-bottom: 26px;" id="form-busca">
+      <div>
+        <label for="b-email">E-mail da compra</label>
+        <input type="email" id="b-email" placeholder="voce@email.com" required>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button class="btn btn-dark" type="submit" style="width: 100%; justify-content: center;">Buscar passagens</button>
+      </div>
+    </form>
+
+    <div id="lista" class="grid" style="grid-template-columns: 1fr;"></div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong style="color:#fff">bora ali</strong> · protótipo demonstrativo</span>
+      <span>Pagamentos via Pix, sem taxa · suporte pela agência</span>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    const store = Store.init();
+    const lista = document.getElementById("lista");
+    const alerta = document.getElementById("alerta");
+    const emailInput = document.getElementById("b-email");
+
+    function statusChip(status) {
+      if (status === "Check-in realizado") return '<span class="chip ok">Check-in realizado</span>';
+      if (status === "Confirmada") return '<span class="chip ok">Confirmada</span>';
+      if (status === "Aguardando pagamento") return '<span class="chip warn">Aguardando pagamento</span>';
+      if (status === "Cancelada") return '<span class="chip off">Cancelada</span>';
+      return '<span class="chip">' + escapeHtml(status) + "</span>";
+    }
+
+    function render(email) {
+      const passagens = store.passagensPorEmail(email);
+      if (!passagens.length) {
+        alerta.innerHTML = "";
+        lista.innerHTML = `
+          <div class="empty">
+            <strong style="color: var(--navy);">Nenhuma passagem encontrada</strong>
+            <p>Não achamos compras com este e-mail. Confira o e-mail informado na compra ou <a href="pacotes.html">veja os pacotes disponíveis →</a></p>
+          </div>`;
+        return;
+      }
+      alerta.innerHTML = "";
+      lista.innerHTML = passagens.map((t) => `
+        <article class="passagem-card">
+          <div class="passagem-code"><small>PASSAGEM</small>${escapeHtml(t.codigo)}</div>
+          <div class="passagem-info">
+            <h3>${escapeHtml(t.pacoteTitulo)}</h3>
+            <div class="meta">
+              <span>${icon("pin")} ${escapeHtml(t.destinoNome)}</span>
+              <span>${icon("calendar")} Saída ${formatDate(t.saida)}</span>
+              <span>${icon("users")} ${t.qtd} ${t.qtd === 1 ? "viajante" : "viajantes"}</span>
+              <span>${icon("wallet")} ${formatBRL(t.total)} · Pix sem taxa</span>
+              <span>Comprada em ${formatDate(t.dataCompra)}</span>
+            </div>
+          </div>
+          <div>${statusChip(t.status)}
+            <div style="margin-top: 10px;">
+              <a class="icon-btn" href="javascript:window.print()">Imprimir / salvar PDF</a>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    document.getElementById("form-busca").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email.includes("@")) return;
+      render(email);
+    });
+
+    // Fluxos vindos de outras páginas
+    const emailQuery = qsParam("email");
+    const nova = qsParam("nova");
+    if (nova) {
+      alerta.innerHTML = `<div class="alert ok">Pagamento confirmado! Sua passagem <strong>${escapeHtml(nova)}</strong> foi emitida. Guarda este código.</div>`;
+    }
+    if (emailQuery) {
+      emailInput.value = emailQuery;
+      render(emailQuery);
+    }
+  </script>
+</body>
+</html>

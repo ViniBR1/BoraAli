@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Bora Ali</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+        bora<em>ali</em>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Início</a>
+        <a href="pacotes.html" class="active">Pacotes</a>
+        <a href="minhas-passagens.html">Minhas passagens</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="checkout-wrap" id="checkout"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong style="color:#fff">bora ali</strong> · protótipo demonstrativo</span>
+      <span>Pagamentos via Pix, sem taxa · suporte pela agência</span>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    const store = Store.init();
+    const wrap = document.getElementById("checkout");
+    const p = store.pacote(qsParam("id"));
+
+    if (!p) {
+      wrap.innerHTML = `
+        <div class="empty" style="grid-column: 1 / -1;">
+          <h2 style="color: var(--navy); margin-bottom: 8px;">Pacote não encontrado</h2>
+          <p><a href="pacotes.html">Ver todos os pacotes →</a></p>
+        </div>`;
+    } else if (p.vagas <= 0) {
+      wrap.innerHTML = `
+        <div class="empty" style="grid-column: 1 / -1;">
+          <h2 style="color: var(--navy); margin-bottom: 8px;">Pacote esgotado</h2>
+          <p>As vagas deste pacote acabaram. <a href="pacotes.html">Ver outras opções →</a></p>
+        </div>`;
+    } else {
+      wrap.innerHTML = `
+        <form class="panel" id="form-compra">
+          <h2>${icon("users")} Seus dados</h2>
+          <div id="form-alert"></div>
+          <div class="form-grid">
+            <div class="full">
+              <label for="c-nome">Nome completo</label>
+              <input type="text" id="c-nome" placeholder="Como no documento" required>
+            </div>
+            <div>
+              <label for="c-email">E-mail</label>
+              <input type="email" id="c-email" placeholder="voce@email.com" required>
+            </div>
+            <div>
+              <label for="c-tel">Telefone / WhatsApp</label>
+              <input type="tel" id="c-tel" placeholder="(00) 00000-0000" required>
+            </div>
+            <div>
+              <label for="c-qtd">Viajantes</label>
+              <input type="number" id="c-qtd" min="1" max="${p.vagas}" value="1" required>
+            </div>
+            <div>
+              <label>Data de saída</label>
+              <input type="text" value="${formatDate(p.saida)}" disabled>
+            </div>
+          </div>
+        </form>
+
+        <div class="order-box">
+          <h2>${icon("tag")} Resumo do pedido</h2>
+          <div class="order-lines">
+            <div><span>Pacote</span><strong>${escapeHtml(p.titulo)}</strong></div>
+            <div><span>Destino</span><strong>${escapeHtml((store.destino(p.destinoId) || {}).nome || "—")}</strong></div>
+            <div><span>Valor por pessoa</span><strong>${formatBRL(p.preco)}</strong></div>
+            <div><span>Viajantes</span><strong id="linha-qtd">1</strong></div>
+            <div><span>Taxa de pagamento</span><strong style="color: var(--ok);">R$ 0,00 (Pix)</strong></div>
+            <div class="total"><span>Total</span><span id="linha-total">${formatBRL(p.preco)}</span></div>
+          </div>
+
+          <div class="pix-box">
+            <h3>${icon("shield")} Pague com Pix — sem taxa</h3>
+            <p class="sub">Escaneie o QR Code no app do seu banco ou copie a chave abaixo. Depois confirme o pagamento.</p>
+            <div class="pix-qr">${fakeQR()}</div>
+            <div class="pix-key-row">
+              <input type="text" id="pix-key" value="${PIX_KEY}" readonly>
+              <button type="button" id="btn-copiar">Copiar chave</button>
+            </div>
+            <p class="pix-note">Protótipo: o QR Code é ilustrativo. No sistema real, cada pedido gera um QR Code único pela API do banco.</p>
+            <button class="btn btn-primary" type="submit" form="form-compra" id="btn-confirmar" style="width: 100%; justify-content: center; margin-top: 14px;">
+              Já paguei — confirmar pedido
+            </button>
+          </div>
+        </div>`;
+
+      const elQtd = document.getElementById("c-qtd");
+      const linhaQtd = document.getElementById("linha-qtd");
+      const linhaTotal = document.getElementById("linha-total");
+
+      elQtd.addEventListener("input", () => {
+        let q = parseInt(elQtd.value, 10);
+        if (isNaN(q) || q < 1) q = 1;
+        if (q > p.vagas) { q = p.vagas; elQtd.value = q; }
+        linhaQtd.textContent = q;
+        linhaTotal.textContent = formatBRL(q * p.preco);
+      });
+
+      document.getElementById("btn-copiar").addEventListener("click", function () {
+        const input = document.getElementById("pix-key");
+        input.select();
+        try { navigator.clipboard.writeText(input.value); } catch (e) { document.execCommand("copy"); }
+        this.textContent = "Copiado!";
+        setTimeout(() => (this.textContent = "Copiar chave"), 1600);
+      });
+
+      document.getElementById("form-compra").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const alertBox = document.getElementById("form-alert");
+        const nome = document.getElementById("c-nome").value.trim();
+        const email = document.getElementById("c-email").value.trim();
+        const tel = document.getElementById("c-tel").value.trim();
+        const qtd = parseInt(elQtd.value, 10) || 1;
+
+        if (!nome || !email.includes("@") || !tel) {
+          alertBox.innerHTML = '<div class="alert error">Preencha nome, e-mail e telefone para continuar.</div>';
+          return;
+        }
+        if (qtd > p.vagas) {
+          alertBox.innerHTML = `<div class="alert error">Restam apenas ${p.vagas} vaga(s) neste pacote.</div>`;
+          return;
+        }
+
+        const passagem = store.criarPassagem({
+          pacoteId: p.id,
+          pacoteTitulo: p.titulo,
+          destinoNome: (store.destino(p.destinoId) || {}).nome || "",
+          saida: p.saida,
+          nome, email, telefone: tel, qtd,
+          total: qtd * p.preco
+        });
+
+        window.location.href = `minhas-passagens.html?email=${encodeURIComponent(email)}&nova=${passagem.codigo}`;
+      });
+    }
+  </script>
+</body>
+</html>

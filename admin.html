@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel administrativo — Bora Ali</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+        bora<em>ali</em>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Início</a>
+        <a href="pacotes.html">Pacotes</a>
+        <a href="minhas-passagens.html">Minhas passagens</a>
+        <a href="admin.html" class="active">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Tela de login -->
+  <div class="login-wrap" id="login-screen">
+    <div class="panel">
+      <h2>Acesso administrativo</h2>
+      <div id="login-alert"></div>
+      <form class="form-block" id="form-login">
+        <div>
+          <label for="a-user">Usuário</label>
+          <input type="text" id="a-user" value="admin" autocomplete="username">
+        </div>
+        <div>
+          <label for="a-pass">Senha</label>
+          <input type="password" id="a-pass" placeholder="Senha" autocomplete="current-password">
+        </div>
+        <button class="btn btn-dark" type="submit" style="justify-content: center;">Entrar no painel</button>
+      </form>
+      <p style="font-size: 12.5px; color: var(--muted); margin-top: 14px;">
+        Protótipo — usuário <strong>admin</strong>, senha <strong>bora123</strong>. No sistema real, cada agente da agência terá login próprio.
+      </p>
+    </div>
+  </div>
+
+  <!-- Painel -->
+  <div id="admin-screen" style="display: none;">
+    <div class="admin-top">
+      <div class="admin-top-inner">
+        <h1>Painel Bora Ali — gerência da agência</h1>
+        <div>
+          <span class="hint">logado como admin</span>
+          <button class="btn btn-ghost btn-sm" id="btn-sair" style="margin-left: 12px;">Sair</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="resumo">Resumo</button>
+      <button class="tab-btn" data-tab="destinos">Destinos</button>
+      <button class="tab-btn" data-tab="pacotes">Pacotes</button>
+      <button class="tab-btn" data-tab="passagens">Passagens</button>
+    </div>
+
+    <div class="tab-panel">
+
+      <!-- RESUMO -->
+      <section id="tab-resumo">
+        <div class="stats-grid" id="admin-stats" style="margin-bottom: 26px;"></div>
+        <div id="ultimas-vendas"></div>
+      </section>
+
+      <!-- DESTINOS -->
+      <section id="tab-destinos" style="display:none;">
+        <div class="admin-grid">
+          <div class="panel">
+            <h2 id="form-destino-titulo">Novo destino</h2>
+            <form class="form-block" id="form-destino">
+              <input type="hidden" id="d-id">
+              <div>
+                <label for="d-nome">Nome do destino</label>
+                <input type="text" id="d-nome" placeholder="Ex.: Fernando de Noronha" required>
+              </div>
+              <div>
+                <label for="d-estado">Estado / região</label>
+                <input type="text" id="d-estado" placeholder="Ex.: Pernambuco" required>
+              </div>
+              <div>
+                <label for="d-grad">Estilo visual do cartão</label>
+                <select id="d-grad">
+                  <option value="azul|0e7ea0,31c9c2">Azul oceano</option>
+                  <option value="verde|136f63,3aa76d">Verde natureza</option>
+                  <option value="marinho|1c4373,5b8db8">Azul-marinho</option>
+                  <option value="serra|3c5a5b,a8927a">Verde serra</option>
+                  <option value="coral|b45309,ff8a5c">Coral pôr do sol</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" type="submit" style="justify-content:center;">Salvar destino</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="d-cancelar" style="justify-content:center; border-color: var(--line); color: var(--muted); display:none;">Cancelar edição</button>
+            </form>
+          </div>
+          <div>
+            <div style="overflow-x:auto;">
+              <table class="data">
+                <thead><tr><th>Destino</th><th>Estado / região</th><th>Pacotes</th><th style="width: 140px;">Ações</th></tr></thead>
+                <tbody id="tbody-destinos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PACOTES -->
+      <section id="tab-pacotes" style="display:none;">
+        <div class="admin-grid">
+          <div class="panel">
+            <h2 id="form-pacote-titulo">Novo pacote</h2>
+            <form class="form-block" id="form-pacote">
+              <input type="hidden" id="p-id">
+              <div>
+                <label for="p-titulo">Título</label>
+                <input type="text" id="p-titulo" placeholder="Ex.: Noronha Essencial — 5 noites" required>
+              </div>
+              <div>
+                <label for="p-destino">Destino</label>
+                <select id="p-destino" required></select>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label for="p-categoria">Categoria</label>
+                  <select id="p-categoria">
+                    <option>Praia</option><option>Cidade</option><option>Aventura</option>
+                    <option>Romântico</option><option>Serra</option><option>Cruzeiro</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="p-noites">Noites</label>
+                  <input type="number" id="p-noites" min="1" value="3" required>
+                </div>
+                <div>
+                  <label for="p-preco">Preço por pessoa (R$)</label>
+                  <input type="number" id="p-preco" min="0" step="10" required>
+                </div>
+                <div>
+                  <label for="p-vagas">Vagas</label>
+                  <input type="number" id="p-vagas" min="0" value="10" required>
+                </div>
+              </div>
+              <div>
+                <label for="p-saida">Data de saída</label>
+                <input type="date" id="p-saida" required>
+              </div>
+              <div>
+                <label for="p-descricao">Descrição</label>
+                <textarea id="p-descricao" placeholder="Conte o que o cliente vai viver neste pacote..." required></textarea>
+              </div>
+              <div>
+                <label for="p-inclui">O que está incluso (um item por linha)</label>
+                <textarea id="p-inclui" placeholder="Passagem aérea ida e volta&#10;Transfer aeroporto / hotel&#10;..."></textarea>
+              </div>
+              <div class="check-row">
+                <label><input type="checkbox" id="p-novo" checked> Exibir como novo pacote</label>
+                <label><input type="checkbox" id="p-destaque"> Destacar na home</label>
+              </div>
+              <button class="btn btn-primary" type="submit" style="justify-content:center;">Salvar pacote</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="p-cancelar" style="justify-content:center; border-color: var(--line); color: var(--muted); display:none;">Cancelar edição</button>
+            </form>
+          </div>
+          <div>
+            <div style="overflow-x:auto;">
+              <table class="data">
+                <thead><tr><th>Pacote</th><th>Destino</th><th>Preço</th><th>Vagas</th><th>Saída</th><th style="width: 140px;">Ações</th></tr></thead>
+                <tbody id="tbody-pacotes"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSAGENS -->
+      <section id="tab-passagens" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table class="data">
+            <thead><tr><th>Código</th><th>Cliente</th><th>Pacote</th><th>Viajantes</th><th>Total</th><th>Status</th><th style="width: 190px;">Ações</th></tr></thead>
+            <tbody id="tbody-passagens"></tbody>
+          </table>
+        </div>
+        <div id="sem-passagens"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong style="color:#fff">bora ali</strong> · protótipo demonstrativo</span>
+      <span>Painel administrativo · gerencie destinos, pacotes e passagens</span>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    const store = Store.init();
+    const ADMIN_SESSAO = "boraali_admin";
+
+    /* ---------- Login ---------- */
+    const loginScreen = document.getElementById("login-screen");
+    const adminScreen = document.getElementById("admin-screen");
+
+    if (sessionStorage.getItem(ADMIN_SESSAO) === "1") {
+      loginScreen.style.display = "none";
+      adminScreen.style.display = "block";
+    }
+
+    document.getElementById("form-login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const user = document.getElementById("a-user").value.trim();
+      const pass = document.getElementById("a-pass").value;
+      const box = document.getElementById("login-alert");
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        sessionStorage.setItem(ADMIN_SESSAO, "1");
+        loginScreen.style.display = "none";
+        adminScreen.style.display = "block";
+        renderAll();
+      } else {
+        box.innerHTML = '<div class="alert error">Usuário ou senha incorretos. Dica: admin / bora123.</div>';
+      }
+    });
+
+    document.getElementById("btn-sair").addEventListener("click", function () {
+      sessionStorage.removeItem(ADMIN_SESSAO);
+      window.location.reload();
+    });
+
+    /* ---------- Tabs ---------- */
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["resumo", "destinos", "pacotes", "passagens"].forEach((t) => {
+          document.getElementById("tab-" + t).style.display = t === btn.dataset.tab ? "block" : "none";
+        });
+        renderAll();
+      });
+    });
+
+    /* ---------- Resumo ---------- */
+    function renderResumo() {
+      const db = store.db;
+      const totalVendas = db.passagens
+        .filter((t) => t.status !== "Cancelada")
+        .reduce((s, t) => s + (t.total || 0), 0);
+      const emitidas = db.passagens.filter((t) => t.status !== "Cancelada").length;
+
+      document.getElementById("admin-stats").innerHTML = `
+        <div class="stat"><div class="num">${db.destinos.length}</div><div class="lbl">destinos cadastrados</div></div>
+        <div class="stat"><div class="num">${db.pacotes.length}</div><div class="lbl">pacotes no catálogo</div></div>
+        <div class="stat"><div class="num">${emitidas}</div><div class="lbl">passagens emitidas</div></div>
+        <div class="stat"><div class="num">${formatBRL(totalVendas)}</div><div class="lbl">em vendas via Pix (sem taxa)</div></div>`;
+
+      const ultimas = db.passagens.slice(0, 6);
+      document.getElementById("ultimas-vendas").innerHTML = !ultimas.length
+        ? `<div class="empty">Nenhuma venda registrada ainda. Faça uma compra de teste na loja para ver a gestão em ação.</div>`
+        : `<h3 style="color: var(--navy); margin-bottom: 14px;">Últimas passagens emitidas</h3>` +
+          `<div class="grid" style="grid-template-columns: 1fr;">` +
+          ultimas.map((t) => `
+            <article class="passagem-card">
+              <div class="passagem-code"><small>PASSAGEM</small>${escapeHtml(t.codigo)}</div>
+              <div class="passagem-info">
+                <h3>${escapeHtml(t.nome)}</h3>
+                <div class="meta">
+                  <span>${escapeHtml(t.pacoteTitulo)}</span>
+                  <span>${t.qtd} ${t.qtd === 1 ? "viajante" : "viajantes"}</span>
+                  <span>${formatBRL(t.total)} · Pix</span>
+                </div>
+              </div>
+              <div>${statusChip(t.status)}</div>
+            </article>`).join("") + `</div>`;
+    }
+
+    function statusChip(status) {
+      if (status === "Check-in realizado") return '<span class="chip ok">Check-in realizado</span>';
+      if (status === "Confirmada") return '<span class="chip ok">Confirmada</span>';
+      if (status === "Aguardando pagamento") return '<span class="chip warn">Aguardando pagamento</span>';
+      if (status === "Cancelada") return '<span class="chip off">Cancelada</span>';
+      return '<span class="chip">' + escapeHtml(status) + "</span>";
+    }
+
+    /* ---------- Destinos ---------- */
+    function renderDestinos() {
+      document.getElementById("tbody-destinos").innerHTML = store.destinos().map((d) => {
+        const qtd = store.pacotes().filter((p) => p.destinoId === d.id).length;
+        return `<tr>
+          <td><strong>${escapeHtml(d.nome)}</strong></td>
+          <td>${escapeHtml(d.estado)}</td>
+          <td>${qtd}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn" onclick="editarDestino('${d.id}')">Editar</button>
+            <button class="icon-btn danger" onclick="excluirDestinoUI('${d.id}')">Excluir</button>
+          </div></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.editarDestino = function (id) {
+      const d = store.destino(id);
+      document.getElementById("d-id").value = d.id;
+      document.getElementById("d-nome").value = d.nome;
+      document.getElementById("d-estado").value = d.estado;
+      document.getElementById("form-destino-titulo").textContent = "Editar destino";
+      document.getElementById("d-cancelar").style.display = "flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.excluirDestinoUI = function (id) {
+      const d = store.destino(id);
+      if (confirm(`Excluir o destino "${d.nome}"? Pacotes já cadastrados continuarão visíveis.`)) {
+        store.excluirDestino(id);
+        renderAll();
+      }
+    };
+
+    document.getElementById("form-destino").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = document.getElementById("d-id").value;
+      const nome = document.getElementById("d-nome").value.trim();
+      const estado = document.getElementById("d-estado").value.trim();
+      const [nomeGrad, hex] = document.getElementById("d-grad").value.split("|");
+      const [g1, g2] = hex.split(",");
+      if (!nome || !estado) return;
+      store.salvarDestino({ id: id || null, nome, estado, grad: ["#" + g1, "#" + g2], icon: "sun" });
+      this.reset();
+      document.getElementById("form-destino-titulo").textContent = "Novo destino";
+      document.getElementById("d-cancelar").style.display = "none";
+      renderAll();
+    });
+
+    document.getElementById("d-cancelar").addEventListener("click", function () {
+      document.getElementById("form-destino").reset();
+      document.getElementById("d-id").value = "";
+      document.getElementById("form-destino-titulo").textContent = "Novo destino";
+      this.style.display = "none";
+    });
+
+    /* ---------- Pacotes ---------- */
+    function popularSelectDestinos() {
+      const sel = document.getElementById("p-destino");
+      const atual = sel.value;
+      sel.innerHTML = store.destinos().map((d) => `<option value="${d.id}">${escapeHtml(d.nome)}</option>`).join("");
+      if (atual) sel.value = atual;
+    }
+
+    function renderPacotes() {
+      document.getElementById("tbody-pacotes").innerHTML = store.pacotes().map((p) => {
+        const d = store.destino(p.destinoId) || { nome: "—" };
+        return `<tr>
+          <td><strong>${escapeHtml(p.titulo)}</strong>${p.novo ? ' <span class="chip">novo</span>' : ""}</td>
+          <td>${escapeHtml(d.nome)}</td>
+          <td>${formatBRL(p.preco)}</td>
+          <td>${p.vagas}</td>
+          <td>${formatDate(p.saida)}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn" onclick="editarPacote('${p.id}')">Editar</button>
+            <button class="icon-btn danger" onclick="excluirPacoteUI('${p.id}')">Excluir</button>
+          </div></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.editarPacote = function (id) {
+      const p = store.pacote(id);
+      document.getElementById("p-id").value = p.id;
+      document.getElementById("p-titulo").value = p.titulo;
+      document.getElementById("p-destino").value = p.destinoId;
+      document.getElementById("p-categoria").value = p.categoria;
+      document.getElementById("p-noites").value = p.noites;
+      document.getElementById("p-preco").value = p.preco;
+      document.getElementById("p-vagas").value = p.vagas;
+      document.getElementById("p-saida").value = p.saida;
+      document.getElementById("p-descricao").value = p.descricao;
+      document.getElementById("p-inclui").value = (p.inclui || []).join("\n");
+      document.getElementById("p-novo").checked = !!p.novo;
+      document.getElementById("p-destaque").checked = !!p.destaque;
+      document.getElementById("form-pacote-titulo").textContent = "Editar pacote";
+      document.getElementById("p-cancelar").style.display = "flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.excluirPacoteUI = function (id) {
+      const p = store.pacote(id);
+      if (confirm(`Excluir o pacote "${p.titulo}" do catálogo?`)) {
+        store.excluirPacote(id);
+        renderAll();
+      }
+    };
+
+    document.getElementById("form-pacote").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = document.getElementById("p-id").value;
+      const titulo = document.getElementById("p-titulo").value.trim();
+      const destinoId = document.getElementById("p-destino").value;
+      const categoria = document.getElementById("p-categoria").value;
+      const noites = parseInt(document.getElementById("p-noites").value, 10) || 1;
+      const preco = parseFloat(document.getElementById("p-preco").value) || 0;
+      const vagas = parseInt(document.getElementById("p-vagas").value, 10) || 0;
+      const saida = document.getElementById("p-saida").value;
+      const descricao = document.getElementById("p-descricao").value.trim();
+      const inclui = document.getElementById("p-inclui").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const novo = document.getElementById("p-novo").checked;
+      const destaque = document.getElementById("p-destaque").checked;
+
+      if (!titulo || !destinoId || !descricao) return;
+
+      const pacote = { id: id || null, destinoId, titulo, categoria, noites, preco, vagas, saida, descricao, inclui, novo, destaque };
+      if (id) {
+        const antigo = store.pacote(id);
+        pacote.inclui = inclui;
+        if (antigo) pacote.novo = novo;
+      }
+      store.salvarPacote(pacote);
+      this.reset();
+      document.getElementById("p-noites").value = 3;
+      document.getElementById("p-vagas").value = 10;
+      document.getElementById("p-novo").checked = true;
+      document.getElementById("form-pacote-titulo").textContent = "Novo pacote";
+      document.getElementById("p-cancelar").style.display = "none";
+      renderAll();
+    });
+
+    document.getElementById("p-cancelar").addEventListener("click", function () {
+      document.getElementById("form-pacote").reset();
+      document.getElementById("p-id").value = "";
+      document.getElementById("form-pacote-titulo").textContent = "Novo pacote";
+      this.style.display = "none";
+    });
+
+    /* ---------- Passagens ---------- */
+    function renderPassagens() {
+      const linhas = store.passagens();
+      document.getElementById("sem-passagens").innerHTML = !linhas.length
+        ? `<div class="empty" style="margin-top: 18px;">Nenhuma passagem emitida ainda.</div>`
+        : "";
+      document.getElementById("tbody-passagens").innerHTML = linhas.map((t) => {
+        const acoes = [];
+        if (t.status === "Confirmada") {
+          acoes.push(`<button class="icon-btn" onclick="checkinPassagem('${t.id}')">Check-in</button>`);
+        }
+        if (t.status !== "Cancelada") {
+          acoes.push(`<button class="icon-btn danger" onclick="cancelarPassagem('${t.id}')">Cancelar</button>`);
+        }
+        return `<tr>
+          <td><strong>${escapeHtml(t.codigo)}</strong></td>
+          <td>${escapeHtml(t.nome)}<br><small style="color:var(--muted)">${escapeHtml(t.email)}</small></td>
+          <td>${escapeHtml(t.pacoteTitulo)}</td>
+          <td>${t.qtd}</td>
+          <td>${formatBRL(t.total)}</td>
+          <td>${statusChip(t.status)}</td>
+          <td><div class="row-actions">${acoes.join("") || '<span style="color:var(--muted); font-size:12.5px;">—</span>'}</div></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.checkinPassagem = function (id) {
+      if (confirm("Confirmar check-in desta passagem?")) {
+        store.atualizarStatusPassagem(id, "Check-in realizado");
+        renderAll();
+      }
+    };
+
+    window.cancelarPassagem = function (id) {
+      if (confirm("Cancelar esta passagem? O cliente verá o status atualizado na área dele.")) {
+        store.atualizarStatusPassagem(id, "Cancelada");
+        renderAll();
+      }
+    };
+
+    /* ---------- Geral ---------- */
+    function renderAll() {
+      renderResumo();
+      popularSelectDestinos();
+      renderDestinos();
+      renderPacotes();
+      renderPassagens();
+    }
+
+    if (sessionStorage.getItem(ADMIN_SESSAO) === "1") renderAll();
+  </script>
+</body>
+</html>

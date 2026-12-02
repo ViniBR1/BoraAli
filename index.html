@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bora Ali — Pacotes de viagem com Pix sem taxa</title>
+  <meta name="description" content="Conheça novos destinos e pacotes de viagem. Compre com Pix, sem taxa, e acompanhe suas passagens em um só lugar.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+        bora<em>ali</em>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="active">Início</a>
+        <a href="pacotes.html">Pacotes</a>
+        <a href="minhas-passagens.html">Minhas passagens</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="kicker">Pagamento via Pix · Zero taxa</span>
+      <h1>Seu próximo destino está a um <em>clique</em>.</h1>
+      <p class="lead">Descubra novos pacotes, compre direto pelo site com Pix sem taxa e acompanhe suas passagens em um só lugar.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="pacotes.html">Ver pacotes</a>
+        <a class="btn btn-ghost" href="#novos">Conhecer novos pacotes</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-strip">
+    <div class="stats-grid" id="stats-grid"></div>
+  </div>
+
+  <section class="section" id="novos">
+    <div class="section-head">
+      <div>
+        <h2>Novos pacotes</h2>
+        <p>Recém-chegados na plataforma, direto da equipe da agência.</p>
+      </div>
+      <a class="see-all" href="pacotes.html">Ver todos →</a>
+    </div>
+    <div class="grid" id="novos-grid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>Destinos em destaque</h2>
+        <p>Os lugares que os viajantes mais buscam agora.</p>
+      </div>
+      <a class="see-all" href="pacotes.html">Explorar tudo →</a>
+    </div>
+    <div class="grid" id="destinos-grid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>Como funciona</h2>
+        <p>Da escolha do destino à passagem na mão, sem burocracia.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Escolha seu pacote</h3>
+        <p>Filtre por destino, categoria e preço. Cada pacote mostra o que está incluso, data de saída e vagas.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Pague com Pix, sem taxa</h3>
+        <p>Escaneie o QR Code ou copie a chave. O valor é o mesmo do site — nenhum centavo de taxa para você.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Receba sua passagem</h3>
+        <p>Na hora aparece o código da passagem. Acompanhe tudo na área Minhas passagens, quando quiser.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Bora ali?</h2>
+    <p>Destinos novos chegando toda semana. Veja o que temos para as próximas saídas.</p>
+    <a class="btn btn-primary" href="pacotes.html">Explorar pacotes</a>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong style="color:#fff">bora ali</strong> · protótipo demonstrativo</span>
+      <span>Pagamentos via Pix, sem taxa · suporte pela agência</span>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    const store = Store.init();
+
+    function pacoteCard(p) {
+      const dest = store.destino(p.destinoId) || { nome: "—", estado: "", grad: ["#1c4373", "#5b8db8"], icon: "sun" };
+      return `
+        <article class="card">
+          <a class="card-photo" style="background: linear-gradient(135deg, ${dest.grad[0]}, ${dest.grad[1]})" href="pacote.html?id=${p.id}">
+            <span class="ph-icon">${icon(dest.icon)}</span>
+            ${p.novo ? '<span class="badge">Novo</span>' : ""}
+          </a>
+          <div class="card-body">
+            <span class="chip">${escapeHtml(p.categoria)}</span>
+            <h3><a href="pacote.html?id=${p.id}" style="color:inherit">${escapeHtml(p.titulo)}</a></h3>
+            <div class="card-meta">
+              <span>${icon("pin")} ${escapeHtml(dest.nome)}</span>
+              <span>${icon("calendar")} Saída ${formatDate(p.saida)}</span>
+            </div>
+            <div class="card-foot">
+              <div class="price">${formatBRL(p.preco)} <small>por pessoa · Pix sem taxa</small></div>
+              <a class="btn btn-dark btn-sm" href="pacote.html?id=${p.id}">Ver detalhes</a>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function destinoCard(d) {
+      const qtd = store.pacotes().filter((p) => p.destinoId === d.id).length;
+      return `
+        <article class="card">
+          <a class="card-photo" style="background: linear-gradient(135deg, ${d.grad[0]}, ${d.grad[1]})" href="pacotes.html?destino=${d.id}">
+            <span class="ph-icon">${icon(d.icon)}</span>
+          </a>
+          <div class="card-body">
+            <h3><a href="pacotes.html?destino=${d.id}" style="color:inherit">${escapeHtml(d.nome)}</a></h3>
+            <div class="card-meta"><span>${escapeHtml(d.estado)}</span><span><strong>${qtd}</strong> ${qtd === 1 ? "pacote" : "pacotes"}</span></div>
+          </div>
+        </article>`;
+    }
+
+    // Estatísticas
+    document.getElementById("stats-grid").innerHTML = `
+      <div class="stat"><div class="num">${store.destinos().length}</div><div class="lbl">destinos no catálogo</div></div>
+      <div class="stat"><div class="num">${store.pacotes().length}</div><div class="lbl">pacotes disponíveis</div></div>
+      <div class="stat"><div class="num">R$ 0<small>,00</small></div><div class="lbl">de taxa no pagamento via Pix</div></div>`;
+
+    // Novos pacotes
+    const novos = store.pacotesNovos().slice(0, 3);
+    document.getElementById("novos-grid").innerHTML =
+      novos.length ? novos.map(pacoteCard).join("") : `<div class="empty">Nenhum pacote novo por enquanto. Volte em breve!</div>`;
+
+    // Destinos
+    document.getElementById("destinos-grid").innerHTML = store.destinos().slice(0, 6).map(destinoCard).join("");
+  </script>
+</body>
+</html>
